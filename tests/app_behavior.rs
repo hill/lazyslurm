@@ -187,9 +187,18 @@ async fn user_search_popup_accepts_all_and_empty_as_all_users() {
 #[test]
 fn cli_all_and_blank_user_clear_user_filter() {
     assert_eq!(App::with_cli(None, None, true).current_user, None);
-    assert_eq!(App::with_cli(Some("alice".into()), None, true).current_user, None);
-    assert_eq!(App::with_cli(Some("all".into()), None, false).current_user, None);
-    assert_eq!(App::with_cli(Some("".into()), None, false).current_user, None);
+    assert_eq!(
+        App::with_cli(Some("alice".into()), None, true).current_user,
+        None
+    );
+    assert_eq!(
+        App::with_cli(Some("all".into()), None, false).current_user,
+        None
+    );
+    assert_eq!(
+        App::with_cli(Some("".into()), None, false).current_user,
+        None
+    );
     assert_eq!(
         App::with_cli(Some("alice".into()), None, false)
             .current_user

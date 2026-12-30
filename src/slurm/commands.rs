@@ -240,9 +240,6 @@ mod tests {
             "expected -a in sacct_job args so other users' jobs can be inspected, got: {args:?}"
         );
         let j_pos = args.iter().position(|a| *a == "-j");
-        assert_eq!(
-            j_pos.and_then(|i| args.get(i + 1)).copied(),
-            Some("48100")
-        );
+        assert_eq!(j_pos.and_then(|i| args.get(i + 1)).copied(), Some("48100"));
     }
 }
