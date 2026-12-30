@@ -109,10 +109,11 @@ fn event_history_detail(app: &mut App, key: KeyEvent) -> Result<Option<()>, Box<
 pub async fn handle_text_event(app: &mut App, key: KeyEvent) -> Option<Option<String>> {
     match key.code {
         KeyCode::Enter => {
-            if app.input.is_empty() {
+            let trimmed = app.input.trim();
+            if trimmed.is_empty() {
                 return Some(None);
             } else {
-                return Some(Some(app.input.clone()));
+                return Some(Some(trimmed.to_string()));
             }
         }
         KeyCode::Esc => {
@@ -255,7 +256,7 @@ async fn event_user_search_popup(
 ) -> Result<Option<()>, Box<dyn Error>> {
     let user_search = handle_text_event(app, key).await;
     if let Some(user) = user_search {
-        app.current_user = user;
+        app.current_user = user.filter(|u| !u.eq_ignore_ascii_case("all"));
         reset_popup_state_to_normal(app);
     }
     Ok(None)

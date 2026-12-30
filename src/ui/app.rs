@@ -346,8 +346,13 @@ impl App {
     pub fn with_cli(user: Option<String>, partition: Option<String>, all: bool) -> Self {
         let mut app = Self::new();
         if let Some(user) = user {
-            app.current_user = Some(user.clone());
-            app.my_user = Some(user);
+            let trimmed = user.trim();
+            if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("all") {
+                app.current_user = None;
+            } else {
+                app.current_user = Some(trimmed.to_string());
+                app.my_user = Some(trimmed.to_string());
+            }
         }
         app.current_partition = partition;
         // --all overrides --user: show every user's jobs.

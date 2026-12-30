@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use lazyslurm::slurm::SlurmFixture;
-use lazyslurm::ui::{App, AppEvent};
+use lazyslurm::ui::{App, AppEvent, AppState, events::handle_key_event};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 fn fixture_app(name: &str) -> (App, Arc<SlurmFixture>) {
     let fixture = Arc::new(SlurmFixture::new(format!("tests/fixtures/{name}")));
@@ -150,4 +151,49 @@ async fn selection_clamps_when_job_list_shrinks() {
 
     assert_eq!(app.selected_job_index, 0);
     assert!(app.selected_job.is_none());
+}
+
+#[tokio::test]
+async fn user_search_popup_accepts_all_and_empty_as_all_users() {
+    let (mut app, _) = fixture_app("cluster");
+    app.current_user = Some("alice".into());
+
+    // Typing "all" in the user search popup clears the user filter.
+    app.state = AppState::UserSearchPopup;
+    app.input = "all".into();
+    handle_key_event(&mut app, KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE))
+        .await
+        .unwrap();
+    assert_eq!(app.current_user, None);
+    assert_eq!(app.state, AppState::Normal);
+
+    // Typing a specific username sets the user filter.
+    app.state = AppState::UserSearchPopup;
+    app.input = "bob".into();
+    handle_key_event(&mut app, KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE))
+        .await
+        .unwrap();
+    assert_eq!(app.current_user.as_deref(), Some("bob"));
+
+    // Submitting an empty (or whitespace-only) string also clears the user filter.
+    app.state = AppState::UserSearchPopup;
+    app.input = "   ".into();
+    handle_key_event(&mut app, KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE))
+        .await
+        .unwrap();
+    assert_eq!(app.current_user, None);
+}
+
+#[test]
+fn cli_all_and_blank_user_clear_user_filter() {
+    assert_eq!(App::with_cli(None, None, true).current_user, None);
+    assert_eq!(App::with_cli(Some("alice".into()), None, true).current_user, None);
+    assert_eq!(App::with_cli(Some("all".into()), None, false).current_user, None);
+    assert_eq!(App::with_cli(Some("".into()), None, false).current_user, None);
+    assert_eq!(
+        App::with_cli(Some("alice".into()), None, false)
+            .current_user
+            .as_deref(),
+        Some("alice")
+    );
 }
